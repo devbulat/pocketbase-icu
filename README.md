@@ -2,7 +2,7 @@
 
 ## Overview
 
-This project builds [PocketBase](https://pocketbase.io/) v0.40.6 with SQLite ICU support. SQLite's default `LIKE` is case-insensitive only for ASCII; ICU enables Unicode case folding, including Cyrillic searches. See the [SQLite ICU documentation](https://www.sqlite.org/src/doc/trunk/ext/icu/README.txt).
+This project builds [PocketBase](https://pocketbase.io/) v0.43.3 with SQLite ICU support. SQLite's default `LIKE` is case-insensitive only for ASCII; ICU enables Unicode case folding, including Cyrillic searches. See the [SQLite ICU documentation](https://www.sqlite.org/src/doc/trunk/ext/icu/README.txt).
 
 ## Requirements
 
@@ -16,7 +16,9 @@ On Ubuntu or Debian, install the system dependencies, then build from the reposi
 ```sh
 sudo apt-get update
 sudo apt-get install -y build-essential libicu-dev
-CGO_ENABLED=1 go build -buildvcs=false -tags sqlite_icu -o pocketbase .
+PB_VERSION=$(go list -m -f '{{.Version}}' ganigeorgiev.com/pocketbase/pocketbase)
+CGO_ENABLED=1 go build -buildvcs=false -tags sqlite_icu \
+  -ldflags "-X ganigeorgiev.com/pocketbase/pocketbase.Version=${PB_VERSION#v}" -o pocketbase .
 ```
 
 ## Build on macOS
@@ -31,11 +33,13 @@ brew install go pkg-config icu4c
 If the Command Line Tools are already installed, skip the first command. Build from the repository root; `brew --prefix icu4c` selects the ICU path for either architecture:
 
 ```sh
+PB_VERSION=$(go list -m -f '{{.Version}}' ganigeorgiev.com/pocketbase/pocketbase)
 CGO_ENABLED=1 \
 CGO_CFLAGS="-I$(brew --prefix icu4c)/include" \
 CGO_LDFLAGS="-L$(brew --prefix icu4c)/lib" \
 PKG_CONFIG_PATH="$(brew --prefix icu4c)/lib/pkgconfig" \
-go build -buildvcs=false -tags sqlite_icu -o pocketbase .
+go build -buildvcs=false -tags sqlite_icu \
+  -ldflags "-X ganigeorgiev.com/pocketbase/pocketbase.Version=${PB_VERSION#v}" -o pocketbase .
 ```
 
 ## Verify Unicode Search
@@ -63,4 +67,4 @@ The result should be `1`, confirming that case-insensitive Unicode search is wor
 
 ## License
 
-This project uses [PocketBase](https://github.com/pocketbase/pocketbase), licensed under the [MIT License](https://github.com/pocketbase/pocketbase/blob/v0.40.6/LICENSE.md). PocketBase copyright © 2022–present Gani Georgiev. Retain the upstream copyright and license notice when distributing copies or substantial portions of its code.
+This project uses [PocketBase](https://ganigeorgiev.com/pocketbase/pocketbase), licensed under the [MIT License](https://ganigeorgiev.com/pocketbase/pocketbase/files/LICENSE.md). PocketBase copyright © 2022–present Gani Georgiev. Retain the upstream copyright and license notice when distributing copies or substantial portions of its code.
